@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student survey · Groundwave Lab</title>
+<meta name="description" content="A 10-minute anonymous survey about your experience of using the Groundwave Propagation Lab.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/site.webmanifest">
+<meta name="theme-color" content="#102C40">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* same theme choice as the lab */
+(function(){ try{ var t=localStorage.getItem("gwlab-theme"); if(t==="light"||t==="dark") document.documentElement.setAttribute("data-theme",t); }catch(e){} })();
+</script>
+<style>
+/* Student survey — same tokens as the lab: Midnight Navy chrome, Cloud White ground, Electric Lime for the one action */
+:root{
+  --navy:#102C40; --cloud:#F7FAFC; --lime:#CDF23A; --lime-2:#B9E01F;
+  --bg:#F7FAFC; --panel:#FFFFFF; --field:#EDF2F6; --ink:#102C40; --muted:#4D6375; --line:#DCE4EB; --control:#B7C6D3;
+  --mark:#CDF23A; --on-mark:#102C40; --accent:#102C40; --accent-soft:#E2EAF1;
+  --good:#17633f; --bad:#b3261e;
+  --font-display:"Inter Tight","IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+  --fs-meta:12px;--fs-dense:14px;--fs-ui:15px;--fs-body:16px;--fs-h3:17px;--fs-h2:20px;
+  --ease:cubic-bezier(.23,1,.32,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#081A27;--panel:#0C2131;--field:#11293C;--ink:#F7FAFC;--muted:#9DB2C3;--line:#1B3549;--control:#2C4B63;
+  --accent:#CDF23A;--accent-soft:#16324A;--good:#58d08a;--bad:#ff8178}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#081A27;--panel:#0C2131;--field:#11293C;--ink:#F7FAFC;--muted:#9DB2C3;--line:#1B3549;--control:#2C4B63;
+  --accent:#CDF23A;--accent-soft:#16324A;--good:#58d08a;--bad:#ff8178}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs-body)/1.5 var(--font-body);overflow-x:clip}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+
+.top{background:var(--navy);color:var(--cloud);padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:5}
+.top-in{max-width:860px;margin:0 auto;padding:var(--sp-3) max(16px,env(safe-area-inset-right,0px)) var(--sp-3) max(16px,env(safe-area-inset-left,0px));
+  display:flex;align-items:center;gap:var(--sp-3) var(--sp-4);min-height:60px}
+.brand{display:flex;align-items:center;gap:var(--sp-2);font:600 var(--fs-h3)/1.2 var(--font-display);letter-spacing:-.02em;white-space:nowrap}
+.brand svg{width:22px;height:22px;color:var(--lime);flex:none}
+.brand small{font:500 var(--fs-dense)/1 var(--font-body);color:rgba(247,250,252,.7);margin-left:var(--sp-2);padding-left:var(--sp-3);border-left:1px solid rgba(247,250,252,.2)}
+.top .sp{flex:1}
+.top a.back{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:40px;padding:0 var(--sp-4);border-radius:var(--r-pill);
+  border:1px solid rgba(247,250,252,.22);background:rgba(247,250,252,.07);color:var(--cloud);font:500 var(--fs-dense)/1 var(--font-body);text-decoration:none;white-space:nowrap}
+@media (hover:hover){.top a.back:hover{background:rgba(247,250,252,.16)}}
+.top :focus-visible{outline-color:var(--lime)}
+.bar{height:3px;background:rgba(247,250,252,.12)}
+.bar span{display:block;height:100%;width:0;background:var(--lime);transition:width .3s var(--ease)}
+@media (max-width:520px){.brand small,.back .long{display:none}}
+
+main{max-width:860px;margin:0 auto;padding:var(--sp-5) max(16px,env(safe-area-inset-right,0px)) var(--sp-6) max(16px,env(safe-area-inset-left,0px));display:grid;gap:var(--sp-5)}
+.intro h1{font-size:clamp(26px,5vw,34px);line-height:1.15}
+.intro p{margin:var(--sp-3) 0 0;color:var(--muted);max-width:62ch}
+.intro p.meta{font-size:var(--fs-dense)}
+
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--sp-5);display:grid;gap:var(--sp-5)}
+section.card > header{display:grid;gap:var(--sp-1)}
+section.card > header .num{font:600 var(--fs-meta)/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+section.card > header h2{font-size:var(--fs-h2)}
+section.card > header p{margin:0;color:var(--muted);font-size:var(--fs-dense);max-width:62ch}
+@media (max-width:520px){section.card{padding:var(--sp-4)}}
+
+fieldset.q{border:0;margin:0;padding:0;min-width:0;display:grid;gap:var(--sp-2)}
+.q > legend,.q > .lbl{padding:0;font-weight:500;font-size:var(--fs-body);line-height:1.4}
+.q .help{font-size:var(--fs-dense);color:var(--muted);margin:0}
+.req{color:var(--bad);margin-left:2px}
+.q.missing > legend,.q.missing > .lbl{color:var(--bad)}
+.q .err{font-size:var(--fs-dense);color:var(--bad);margin:0}
+
+/* choices: a column of large tap targets */
+.opts{display:grid;gap:var(--sp-2)}
+.opt{display:flex;align-items:center;gap:var(--sp-3);min-height:44px;padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer;
+  transition:border-color .15s var(--ease),background-color .15s var(--ease)}
+.opt input{width:18px;height:18px;margin:0;accent-color:var(--ink);flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+@media (hover:hover){.opt:hover{border-color:var(--control)}}
+.opt input[type=text]{width:auto;flex:1;min-height:36px}
+
+/* rating rows: one statement, five equal cells */
+.scale-head{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-1);font-size:var(--fs-meta);color:var(--muted);text-align:center}
+.grid{display:grid;gap:var(--sp-4)}
+.row{display:grid;gap:var(--sp-2);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:0}
+.row > legend{float:left;width:100%;padding:0;font-size:var(--fs-ui);line-height:1.45}
+.row > legend + *{clear:both}
+.cells{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-1)}
+.cell{position:relative}
+.cell input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.cell > span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:var(--sp-1) var(--sp-1);border:1px solid var(--control);border-radius:var(--r-sm);
+  font-size:var(--fs-meta);line-height:1.2;background:var(--panel);transition:background-color .15s var(--ease),border-color .15s var(--ease)}
+.cell input:checked + span{background:var(--mark);border-color:var(--mark);color:var(--on-mark);font-weight:600}
+.cell input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover){.cell:hover > span{border-color:var(--ink)}}
+.cell .short{display:none}
+@media (max-width:560px){.cell .full{display:none}.cell .short{display:inline;font-size:var(--fs-ui)}}
+@media (min-width:561px){.scale-head{display:none}}
+.row.missing > legend{color:var(--bad)}
+
+/* 1–5 scale with end labels */
+.ends{display:flex;justify-content:space-between;font-size:var(--fs-meta);color:var(--muted)}
+
+textarea,input[type=text]{width:100%;min-height:44px;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-sm);border:1px solid var(--control);background:var(--panel);color:var(--ink);font:inherit;font-size:var(--fs-body)}
+textarea{min-height:96px;resize:vertical}
+::placeholder{color:var(--muted);opacity:.8}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;padding:0 var(--sp-5);border-radius:var(--r-pill);
+  border:1px solid var(--control);background:var(--panel);color:var(--ink);font:500 var(--fs-ui)/1 var(--font-body);cursor:pointer;text-decoration:none;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.btn:active{transform:scale(.97)}
+@media (hover:hover){.btn:hover{border-color:var(--ink)}}
+.btn.primary{background:var(--mark);border-color:var(--mark);color:var(--on-mark);font-weight:600}
+@media (hover:hover){.btn.primary:hover{background:var(--lime-2);border-color:var(--lime-2)}}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3)}
+.status{font-size:var(--fs-dense);margin:0}
+.status.bad{color:var(--bad)}
+.done{text-align:center;padding:var(--sp-6) var(--sp-5)}
+.done h2{font-size:26px}
+.done p{color:var(--muted);margin:var(--sp-3) auto 0;max-width:48ch}
+.done .actions{justify-content:center;margin-top:var(--sp-5)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 28 L15 8" stroke="currentColor" stroke-width="2"/><path d="M11 28 L15 8 L19 28" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7 a9 9 0 0 1 14 0 M5 4 a13 13 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Groundwave Lab<small>Student survey</small></div>
+  <span class="sp"></span>
+  <a class="back" href="./"><span aria-hidden="true">←</span><span><span class="long">Back to the </span>lab</span></a>
+</div><div class="bar" aria-hidden="true"><span id="bar"></span></div></header>
+
+<main id="main">
+  <div class="intro" id="intro">
+    <h1>How was the Groundwave Propagation Lab for you?</h1>
+    <p>This survey asks about your experience of using the lab. It takes about 10 minutes. It is anonymous: we do not ask for your name or email address. Your answers are used only to improve the platform and, in summarised form, in research on engineering education at The Open University of Sri Lanka.</p>
+    <p class="meta">Taking part is voluntary and you can stop at any time. Questions marked <span class="req" aria-hidden="true">*</span> need an answer.</p>
+  </div>
+  <form id="survey" novalidate></form>
+  <section class="card done" id="done" hidden tabindex="-1">
+    <h2 id="doneTitle">Thank you</h2>
+    <p id="doneText">Your answers have been sent. They help us make the lab clearer and more useful for the next group of students.</p>
+    <div class="actions"><a class="btn primary" href="./">Back to the lab</a></div>
+  </section>
+</main>
+
+<script>
+/* ======================================================================
+   WHERE THE ANSWERS GO
+   Paste the "Web app URL" of your Google Apps Script here (it ends in /exec).
+   docs/SURVEY_SETUP.md explains how to create it from a Google Sheet.
+   Until it is set, the page shows the survey but says it cannot send yet.
+   ====================================================================== */
+var SHEET_URL = "";
+
+var FORM_ID = "gwlab-survey-v1";
+var DRAFT_KEY = "gwlab-survey-draft";
+var AGREE = [["Strongly disagree","1"],["Disagree","2"],["Neutral","3"],["Agree","4"],["Strongly agree","5"]];
+var USEFUL = [["Did not use","–"],["Not useful","1"],["Slightly useful","2"],["Useful","3"],["Very useful","4"]];
+var PARTS = ["Lab (signal reach)","Animation","Coverage map","Terrain profile","Cellular","Digital Shadow (prototype)","Models & equations","Learn (lessons)","Experiments","Quiz"];
+
+/* Each section is a card; each question has a key that becomes a column in the Sheet. */
+var SECTIONS = [
+ { title:"Taking part", qs:[
+   {k:"consent", t:"radio", req:true, label:"Do you agree to take part in this survey?",
+    help:"Your answers are anonymous and are reported only in summarised form.",
+    opts:["Yes, I agree to take part","No, I do not wish to take part"]}
+ ]},
+ { title:"About you", note:"These questions help us understand who is using the lab.", qs:[
+   {k:"programme", t:"radio", req:true, other:true, label:"Your study programme",
+    opts:["BSc Engineering (Electronics & Communication)","BSc Engineering (other field)","BTech / Diploma","Postgraduate"]},
+   {k:"level", t:"radio", req:true, other:true, label:"Year or level of study", opts:["Level 3","Level 4","Level 5","Level 6","Postgraduate"]},
+   {k:"prior_study", t:"radio", req:true, label:"Have you studied radio-wave propagation before, for example in a course module?",
+    opts:["Yes, in a full module","Yes, briefly","No"]},
+   {k:"confidence_before", t:"scale", req:true, label:"Before using the lab, how confident were you about radio-wave propagation concepts?",
+    lo:"Not confident at all", hi:"Very confident"}
+ ]},
+ { title:"How you used the lab", qs:[
+   {k:"time_spent", t:"radio", req:true, label:"About how long did you use the lab in total?",
+    opts:["Less than 15 minutes","15–30 minutes","30–60 minutes","1–2 hours","More than 2 hours"]},
+   {k:"devices", t:"check", req:true, label:"Which device or devices did you use?", opts:["Laptop or desktop computer","Tablet","Mobile phone"]},
+   {k:"parts_used", t:"check", req:true, label:"Which parts of the lab did you use?", help:"Tick all that apply.", opts:PARTS}
+ ]},
+ { title:"Ease of use", note:"Give your first reaction to each statement. These ten statements are the standard System Usability Scale (SUS).", qs:[
+   {k:"sus", t:"grid", req:true, cols:AGREE, label:"About the Groundwave Propagation Lab", rows:[
+     "I think that I would like to use this lab frequently.",
+     "I found the lab unnecessarily complex.",
+     "I thought the lab was easy to use.",
+     "I think that I would need the support of a technical person to be able to use this lab.",
+     "I found the various functions in this lab were well integrated.",
+     "I thought there was too much inconsistency in this lab.",
+     "I would imagine that most people would learn to use this lab very quickly.",
+     "I found the lab very cumbersome to use.",
+     "I felt very confident using the lab.",
+     "I needed to learn a lot of things before I could get going with this lab."]}
+ ]},
+ { title:"Learning experience", qs:[
+   {k:"learn", t:"grid", req:true, cols:AGREE, label:"How far do you agree with these statements?", rows:[
+     "The lab helped me understand how ground waves and sky waves propagate.",
+     "The animations made propagation concepts easier to picture.",
+     "The maps and terrain profiles helped me see how terrain affects the signal.",
+     "Changing settings (frequency, power, distance, ground type) helped me see cause and effect.",
+     "The step-by-step calculations helped me connect the equations with the results.",
+     "The lessons were clear and well organised.",
+     "The virtual experiments were useful for learning.",
+     "The quiz helped me check my understanding.",
+     "The lab made the topic more interesting than lectures or textbooks alone.",
+     "I would recommend this lab to other students."]},
+   {k:"confidence_after", t:"scale", req:true, label:"After using the lab, how confident are you about radio-wave propagation concepts?",
+    lo:"Not confident at all", hi:"Very confident"}
+ ]},
+ { title:"Rating the parts of the lab", note:"Choose “Did not use” for any part you did not try.", qs:[
+   {k:"useful", t:"grid", req:true, cols:USEFUL, label:"How useful was each part for your learning?", rows:PARTS},
+   {k:"most_useful", t:"radio", req:false, label:"Which one part did you find most useful?", opts:PARTS}
+ ]},
+ { title:"Comparing predictions with readings", note:"The Digital Shadow tab is a prototype. It uses sample (simulated) readings, not live measurements. Answer only if you tried it; otherwise skip this section.", qs:[
+   {k:"shadow", t:"grid", req:false, cols:AGREE, label:"If you tried the Digital Shadow, how far do you agree?", rows:[
+     "Comparing model predictions with readings helped me see where a model can be wrong.",
+     "Seeing the prediction error on the map was easy to understand.",
+     "I would like to use real measured data in future learning activities."]}
+ ]},
+ { title:"Technical issues", qs:[
+   {k:"tech_problems", t:"radio", req:true, label:"Did you have any technical problems, such as slow loading, errors or layout problems?",
+    opts:["No problems","Minor problems","Serious problems"]},
+   {k:"tech_details", t:"text", req:false, label:"If you had problems, please describe them.", ph:"What you were doing, and which device and browser you used"}
+ ]},
+ { title:"Overall", qs:[
+   {k:"satisfaction", t:"scale", req:true, label:"Overall, how satisfied are you with the Groundwave Propagation Lab?", lo:"Very dissatisfied", hi:"Very satisfied"},
+   {k:"liked", t:"text", req:false, label:"What did you like most about the lab?"},
+   {k:"improve", t:"text", req:false, label:"What should we improve or add?"},
+   {k:"comments", t:"text", req:false, label:"Any other comments?"}
+ ]}
+];
+
+var form = document.getElementById("survey");
+function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];}); }
+var REQ = '<span class="req" aria-hidden="true">*</span>';
+
+function buildCells(name, cols, rowLabel){
+  var c = el("div","cells");
+  cols.forEach(function(col, i){
+    var lab = el("label","cell");
+    lab.innerHTML = '<input type="radio" name="'+name+'" value="'+(i+1)+'" aria-label="'+esc(col[0])+'"><span><span class="full">'+esc(col[0])+'</span><span class="short" aria-hidden="true">'+esc(col[1])+'</span></span>';
+    c.appendChild(lab);
+  });
+  return c;
+}
+
+function buildQuestion(q){
+  var f;
+  if(q.t === "text"){
+    f = el("div","q"); f.dataset.k = q.k;
+    var id = "q_"+q.k;
+    f.innerHTML = '<label class="lbl" for="'+id+'">'+esc(q.label)+(q.req?REQ:"")+'</label>';
+    var ta = el("textarea"); ta.id = id; ta.name = q.k; ta.maxLength = 2000; if(q.ph) ta.placeholder = q.ph;
+    f.appendChild(ta);
+    return f;
+  }
+  f = el("fieldset","q"); f.dataset.k = q.k; f.dataset.t = q.t; if(q.req) f.dataset.req = "1";
+  f.innerHTML = '<legend>'+esc(q.label)+(q.req?REQ:"")+'</legend>' + (q.help?'<p class="help">'+esc(q.help)+'</p>':"");
+
+  if(q.t === "radio" || q.t === "check"){
+    var box = el("div","opts");
+    q.opts.forEach(function(o){
+      var l = el("label","opt");
+      l.innerHTML = '<input type="'+(q.t==="radio"?"radio":"checkbox")+'" name="'+q.k+'" value="'+esc(o)+'"><span>'+esc(o)+'</span>';
+      box.appendChild(l);
+    });
+    if(q.other){
+      var l2 = el("label","opt");
+      l2.innerHTML = '<input type="radio" name="'+q.k+'" value="__other"><span>Other:</span><input type="text" name="'+q.k+'_other" maxlength="80" aria-label="Other, please specify">';
+      box.appendChild(l2);
+      l2.querySelector('input[type=text]').addEventListener("input", function(){ l2.querySelector('input[type=radio]').checked = true; });
+    }
+    f.appendChild(box);
+  } else if(q.t === "scale"){
+    f.appendChild(buildCells(q.k, [["1","1"],["2","2"],["3","3"],["4","4"],["5","5"]]));
+    f.appendChild(el("div","ends",'<span>1 · '+esc(q.lo)+'</span><span>'+esc(q.hi)+' · 5</span>'));
+  } else if(q.t === "grid"){
+    /* on phones the cells show short codes; this key explains them */
+    var head = el("div","scale-head", q.cols.map(function(c){ return '<span>'+esc(c[1])+' = '+esc(c[0])+'</span>'; }).join(""));
+    head.setAttribute("aria-hidden","true");
+    f.appendChild(head);
+    var g = el("div","grid");
+    q.rows.forEach(function(r, i){
+      var row = el("fieldset","row"); row.dataset.name = q.k+"_"+(i+1);
+      row.style.border="0"; row.style.margin="0"; row.style.minWidth="0";
+      row.innerHTML = '<legend>'+(q.k==="sus"?(i+1)+". ":"")+esc(r)+'</legend>';
+      row.appendChild(buildCells(q.k+"_"+(i+1), q.cols));
+      g.appendChild(row);
+    });
+    f.appendChild(g);
+  }
+  f.appendChild(el("p","err"));
+  return f;
+}
+
+SECTIONS.forEach(function(s, i){
+  var card = el("section","card"); card.dataset.i = i;
+  card.innerHTML = '<header><span class="num">Part '+(i+1)+' of '+SECTIONS.length+'</span><h2>'+esc(s.title)+'</h2>'+(s.note?'<p>'+esc(s.note)+'</p>':"")+'</header>';
+  s.qs.forEach(function(q){ card.appendChild(buildQuestion(q)); });
+  form.appendChild(card);
+});
+var foot = el("section","card");
+foot.innerHTML = '<div class="actions"><button class="btn primary" type="submit" id="send">Send my answers</button><p class="status" id="status" role="status"></p></div>';
+form.appendChild(foot);
+
+/* ---- reading the answers ---- */
+function collect(){
+  var data = {}, fd = new FormData(form);
+  SECTIONS.forEach(function(s){ s.qs.forEach(function(q){
+    if(q.t === "grid"){ q.rows.forEach(function(r,i){ var n=q.k+"_"+(i+1); data[n] = fd.get(n) || ""; }); }
+    else if(q.t === "check"){ data[q.k] = fd.getAll(q.k).join("; "); }
+    else if(q.t === "radio" && q.other && fd.get(q.k) === "__other"){ data[q.k] = "Other: " + (fd.get(q.k+"_other")||"").trim(); }
+    else { data[q.k] = (fd.get(q.k) || "").toString().trim(); }
+  }); });
+  /* the usefulness grid stores 1..5 where 1 = did not use; store words, easier to read in the Sheet */
+  PARTS.forEach(function(p,i){ var n="useful_"+(i+1), v=data[n]; data[n] = v ? USEFUL[+v-1][0] : ""; });
+  return data;
+}
+
+/* ---- checking the required questions ---- */
+function validate(){
+  var first = null;
+  form.querySelectorAll(".missing").forEach(function(x){ x.classList.remove("missing"); });
+  form.querySelectorAll(".q .err").forEach(function(x){ x.textContent=""; });
+  form.querySelectorAll('fieldset.q[data-req="1"]').forEach(function(f){
+    var k = f.dataset.k, t = f.dataset.t, ok = true;
+    if(t === "grid"){
+      f.querySelectorAll("fieldset.row").forEach(function(r){
+        if(!form.querySelector('input[name="'+r.dataset.name+'"]:checked')){ r.classList.add("missing"); ok = false; }
+      });
+    } else {
+      ok = !!form.querySelector('input[name="'+k+'"]:checked');
+      if(ok && form.querySelector('input[name="'+k+'"][value="__other"]:checked')){
+        ok = !!(form.querySelector('input[name="'+k+'_other"]').value.trim());
+      }
+    }
+    if(!ok){
+      f.classList.add("missing");
+      f.querySelector(".err").textContent = t === "grid" ? "Please answer every statement." : "Please answer this question.";
+      if(!first) first = f;
+    }
+  });
+  return first;
+}
+
+/* ---- consent: "No" hides the rest ---- */
+function applyConsent(){
+  var v = (form.querySelector('input[name="consent"]:checked')||{}).value || "";
+  var no = /^No/.test(v);
+  form.querySelectorAll("section.card").forEach(function(c){
+    if(c.dataset.i && c.dataset.i !== "0") c.hidden = no;
+  });
+  document.getElementById("send").textContent = no ? "Finish" : "Send my answers";
+}
+
+/* ---- progress bar ---- */
+function progress(){
+  var all = form.querySelectorAll('fieldset.q[data-req="1"]'), done = 0;
+  all.forEach(function(f){
+    if(f.dataset.t === "grid"){
+      var rows = f.querySelectorAll("fieldset.row"), n = 0;
+      rows.forEach(function(r){ if(form.querySelector('input[name="'+r.dataset.name+'"]:checked')) n++; });
+      done += n / rows.length;
+    } else if(form.querySelector('input[name="'+f.dataset.k+'"]:checked')) done++;
+  });
+  document.getElementById("bar").style.width = Math.round(100 * done / all.length) + "%";
+}
+
+/* ---- keep a draft on this device, so a reload loses nothing ---- */
+function saveDraft(){
+  try{
+    var o = {};
+    form.querySelectorAll("input,textarea").forEach(function(i){
+      if((i.type === "radio" || i.type === "checkbox")){ if(i.checked){ (o[i.name] = o[i.name] || []).push(i.value); } }
+      else if(i.value) o[i.name] = i.value;
+    });
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(o));
+  }catch(e){}
+}
+function loadDraft(){
+  try{
+    var o = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}");
+    Object.keys(o).forEach(function(n){
+      var v = o[n];
+      if(Array.isArray(v)) v.forEach(function(x){
+        form.querySelectorAll('input[name="'+n+'"]').forEach(function(i){ if(i.value === x) i.checked = true; });
+      });
+      else { var t = form.querySelector('[name="'+n+'"]'); if(t) t.value = v; }
+    });
+  }catch(e){}
+}
+
+form.addEventListener("change", function(e){
+  /* an answered question stops showing its "please answer" note */
+  var row = e.target.closest("fieldset.row"); if(row) row.classList.remove("missing");
+  var q = e.target.closest("fieldset.q");
+  if(q && !q.querySelector("fieldset.row.missing")){ q.classList.remove("missing"); var er=q.querySelector(".err"); if(er) er.textContent=""; }
+  applyConsent(); progress(); saveDraft();
+});
+form.addEventListener("input", saveDraft);
+
+/* ---- sending ---- */
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+  var status = document.getElementById("status"), send = document.getElementById("send");
+  status.className = "status"; status.textContent = "";
+  var consent = (form.querySelector('input[name="consent"]:checked')||{}).value || "";
+  if(/^No/.test(consent)){
+    try{ localStorage.removeItem(DRAFT_KEY); }catch(e2){}
+    showDone("Thank you", "You chose not to take part, so nothing was sent.");
+    return;
+  }
+  var miss = validate();
+  if(miss){
+    status.className = "status bad"; status.textContent = "Some questions still need an answer. They are marked in red.";
+    miss.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center"});
+    var first = miss.querySelector("input,textarea"); if(first) first.focus({preventScroll:true});
+    return;
+  }
+  if(!SHEET_URL){
+    status.className = "status bad";
+    status.textContent = "This survey is not connected to its Google Sheet yet, so your answers cannot be sent. Your answers are kept on this device; please try again later.";
+    return;
+  }
+  var data = collect();
+  data.form = FORM_ID;
+  data.submitted_local = new Date().toISOString();
+  data.screen = window.innerWidth + "x" + window.innerHeight;
+  send.disabled = true; send.textContent = "Sending…";
+  /* text/plain keeps this a "simple" request, so Google Apps Script accepts it without a CORS preflight */
+  fetch(SHEET_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(data) })
+    .then(function(){
+      try{ localStorage.removeItem(DRAFT_KEY); }catch(e3){}
+      showDone("Thank you", "Your answers have been sent. They help us make the lab clearer and more useful for the next group of students.");
+    })
+    .catch(function(){
+      send.disabled = false; send.textContent = "Send my answers";
+      status.className = "status bad";
+      status.textContent = "Could not send your answers. Check your internet connection and press Send again. Your answers are kept on this device.";
+    });
+});
+
+function showDone(title, text){
+  form.hidden = true; document.getElementById("intro").hidden = true;
+  document.getElementById("doneTitle").textContent = title;
+  document.getElementById("doneText").textContent = text;
+  var d = document.getElementById("done"); d.hidden = false; d.focus();
+  document.getElementById("bar").style.width = "100%";
+  window.scrollTo(0,0);
+}
+
+loadDraft(); applyConsent(); progress();
+</script>
+</body>
+</html>
