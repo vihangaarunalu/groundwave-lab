@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student survey · Groundwave Lab</title>
+<meta name="description" content="A 10-minute anonymous survey about your experience of using the Groundwave Propagation Lab.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/site.webmanifest">
+<meta name="theme-color" content="#102C40">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+/* same theme choice as the lab */
+(function(){ try{ var t=localStorage.getItem("gwlab-theme"); if(t==="light"||t==="dark") document.documentElement.setAttribute("data-theme",t); }catch(e){} })();
+</script>
+<script src="assets/survey-config.js"></script>
+<style>
+/* Student survey — same tokens as the lab: Midnight Navy chrome, Cloud White ground, Electric Lime for the one action */
+:root{
+  --navy:#102C40; --cloud:#F7FAFC; --lime:#CDF23A; --lime-2:#B9E01F;
+  --bg:#F7FAFC; --panel:#FFFFFF; --ink:#102C40; --muted:#4D6375; --line:#DCE4EB; --control:#B7C6D3;
+  --mark:#CDF23A; --on-mark:#102C40; --accent:#102C40; --accent-soft:#E2EAF1;
+  --font-display:"Inter Tight","IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --font-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-pill:999px;
+  --fs-meta:12px;--fs-dense:14px;--fs-ui:15px;--fs-body:16px;--fs-h3:17px;--fs-h2:20px;
+  --ease:cubic-bezier(.23,1,.32,1);
+  --top-h:60px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--bg:#081A27;--panel:#0C2131;--ink:#F7FAFC;--muted:#9DB2C3;--line:#1B3549;--control:#2C4B63;--accent:#CDF23A;--accent-soft:#16324A}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#081A27;--panel:#0C2131;--ink:#F7FAFC;--muted:#9DB2C3;--line:#1B3549;--control:#2C4B63;--accent:#CDF23A;--accent-soft:#16324A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs-body)/1.5 var(--font-body);overflow-x:clip}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+h1,h2{font-family:var(--font-display);letter-spacing:-.02em;margin:0;text-wrap:balance}
+
+.top{background:var(--navy);color:var(--cloud);padding-top:env(safe-area-inset-top,0px)}
+.top-in{max-width:1180px;margin:0 auto;padding:var(--sp-3) max(16px,env(safe-area-inset-right,0px)) var(--sp-3) max(16px,env(safe-area-inset-left,0px));
+  display:flex;align-items:center;gap:var(--sp-3) var(--sp-4);min-height:var(--top-h)}
+.brand{display:flex;align-items:center;gap:var(--sp-2);font:600 var(--fs-h3)/1.2 var(--font-display);letter-spacing:-.02em;white-space:nowrap}
+.brand svg{width:22px;height:22px;color:var(--lime);flex:none}
+.brand small{font:500 var(--fs-dense)/1 var(--font-body);color:rgba(247,250,252,.7);margin-left:var(--sp-2);padding-left:var(--sp-3);border-left:1px solid rgba(247,250,252,.2)}
+.top .sp{flex:1}
+.top a.pill{display:inline-flex;align-items:center;gap:var(--sp-2);min-height:40px;padding:0 var(--sp-4);border-radius:var(--r-pill);
+  border:1px solid rgba(247,250,252,.22);background:rgba(247,250,252,.07);color:var(--cloud);font:500 var(--fs-dense)/1 var(--font-body);text-decoration:none;white-space:nowrap}
+@media (hover:hover){.top a.pill:hover{background:rgba(247,250,252,.16)}}
+.top :focus-visible{outline-color:var(--lime)}
+@media (max-width:560px){.brand small,.pill .long{display:none}}
+
+/* the form fills the screen below the header and scrolls inside itself */
+.frame-wrap{max-width:900px;margin:0 auto;padding:0 max(0px,env(safe-area-inset-right,0px)) 0 max(0px,env(safe-area-inset-left,0px))}
+.frame{display:block;width:100%;height:calc(100vh - var(--top-h) - env(safe-area-inset-top,0px));height:calc(100dvh - var(--top-h) - env(safe-area-inset-top,0px));
+  border:0;background:#fff}
+.loading{position:absolute;inset:var(--top-h) 0 auto 0;padding:var(--sp-6) var(--sp-4);text-align:center;color:var(--muted);font-size:var(--fs-dense);pointer-events:none}
+
+/* fallback card: no link yet, or a short forms.gle link that cannot be embedded */
+.card{max-width:640px;margin:min(8vh,64px) auto;padding:var(--sp-6) var(--sp-5);border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--line);display:grid;gap:var(--sp-4)}
+.card h1{font-size:clamp(24px,5vw,30px);line-height:1.2}
+.card p{margin:0;color:var(--muted)}
+.card .actions{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--sp-2)}
+@media (max-width:520px){.card{margin:var(--sp-5) var(--sp-4);padding:var(--sp-5) var(--sp-4)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-height:44px;padding:0 var(--sp-5);border-radius:var(--r-pill);
+  border:1px solid var(--control);background:var(--panel);color:var(--ink);font:500 var(--fs-ui)/1 var(--font-body);cursor:pointer;text-decoration:none;
+  transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .12s var(--ease)}
+.btn:active{transform:scale(.97)}
+@media (hover:hover){.btn:hover{border-color:var(--ink)}}
+.btn.primary{background:var(--mark);border-color:var(--mark);color:var(--on-mark);font-weight:600}
+@media (hover:hover){.btn.primary:hover{background:var(--lime-2);border-color:var(--lime-2)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 28 L15 8" stroke="currentColor" stroke-width="2"/><path d="M11 28 L15 8 L19 28" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7 a9 9 0 0 1 14 0 M5 4 a13 13 0 0 1 20 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Groundwave Lab<small>Student survey</small></div>
+  <span class="sp"></span>
+  <a class="pill" id="newTab" href="#" target="_blank" rel="noopener" hidden><span class="long">Open in </span>Google Forms <span aria-hidden="true">↗</span></a>
+  <a class="pill" href="./"><span aria-hidden="true">←</span><span><span class="long">Back to the </span>lab</span></a>
+</div></header>
+
+<main id="main">
+  <!-- the Google Form, inside the site -->
+  <div class="frame-wrap" id="embed" hidden>
+    <p class="loading" id="loading">Loading the survey…</p>
+    <iframe class="frame" id="frame" title="Groundwave Lab student survey (Google Form)" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
+
+  <!-- short link: open in a new tab -->
+  <section class="card" id="linkOnly" hidden>
+    <h1>Tell us how the lab worked for you</h1>
+    <p>The survey takes about 10 minutes. It is anonymous: you are not asked for your name or email address. Your answers go to the people who build this lab and help us fix problems and improve it.</p>
+    <div class="actions"><a class="btn primary" id="openForm" href="#" target="_blank" rel="noopener">Start the survey</a><a class="btn" href="./">Back to the lab</a></div>
+  </section>
+
+  <!-- not set up yet -->
+  <section class="card" id="notSet" hidden>
+    <h1>The survey is not open yet</h1>
+    <p>The student survey has not been connected to this site yet. Please check back later, or use <b>Feedback</b> in the lab to send a quick note.</p>
+    <div class="actions"><a class="btn primary" href="./">Back to the lab</a></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var cfg = window.GWLAB_SURVEY || {};
+  var url = (cfg.formUrl || "").trim();
+  if(!/^https:\/\//.test(url)){ document.getElementById("notSet").hidden = false; return; }
+
+  var newTab = document.getElementById("newTab");
+  newTab.href = url; newTab.hidden = false;
+
+  /* Full Google Forms links (…/viewform) can be shown inside the page with ?embedded=true.
+     Short forms.gle links cannot, so those open in a new tab instead. */
+  var embeddable = /^https:\/\/docs\.google\.com\/forms\//.test(url);
+  if(!embeddable){
+    var o = document.getElementById("openForm"); o.href = url;
+    document.getElementById("linkOnly").hidden = false;
+    return;
+  }
+  var src = url.replace(/\/edit(\?.*)?(#.*)?$/, "/viewform");
+  src += (src.indexOf("?") < 0 ? "?" : "&") + "embedded=true";
+  var f = document.getElementById("frame");
+  f.addEventListener("load", function(){ document.getElementById("loading").hidden = true; });
+  f.src = src;
+  document.getElementById("embed").hidden = false;
+})();
+</script>
+</body>
+</html>
