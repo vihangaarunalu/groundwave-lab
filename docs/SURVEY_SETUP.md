@@ -1,149 +1,116 @@
-# Student survey → Google Sheet
+# Student survey (Google Forms)
 
-The website has a student survey at **`/survey.html`** (linked from the Feedback
-button and the footer). Each submitted survey becomes **one row in a Google Sheet**.
-The link between the two is a small Google Apps Script attached to the Sheet.
+Students fill in a **Google Form** inside the lab website. All answers are saved
+in Google Forms, where the supervisor reads them with her Google account.
 
-Setting it up takes about 5 minutes and is done once.
-
-## 1. Make the Sheet and add the script
-
-1. Create a new Google Sheet (sheets.new), name it for example
-   **Groundwave Lab – Student Survey Responses**.
-2. In the Sheet, open **Extensions → Apps Script**.
-3. Delete the sample code and paste the script below. Click **Save**.
-
-```javascript
-/* Receives the Groundwave Lab student survey and adds one row per response. */
-var SHEET_NAME = "Responses";
-var FORM_ID = "gwlab-survey-v1";
-
-var COLUMNS = [
-  "received", "consent", "programme", "level", "prior_study", "confidence_before",
-  "time_spent", "devices", "parts_used",
-  "sus_1","sus_2","sus_3","sus_4","sus_5","sus_6","sus_7","sus_8","sus_9","sus_10","sus_score",
-  "learn_1","learn_2","learn_3","learn_4","learn_5","learn_6","learn_7","learn_8","learn_9","learn_10",
-  "confidence_after",
-  "useful_1","useful_2","useful_3","useful_4","useful_5","useful_6","useful_7","useful_8","useful_9","useful_10",
-  "most_useful", "shadow_1","shadow_2","shadow_3",
-  "tech_problems", "tech_details", "satisfaction", "liked", "improve", "comments",
-  "submitted_local", "screen"
-];
-
-/* Readable second header row, so the Sheet explains itself */
-var LABELS = {
-  received: "Received (server time)", sus_score: "SUS score (0–100)",
-  useful_1: "Useful: Lab", useful_2: "Useful: Animation", useful_3: "Useful: Coverage map",
-  useful_4: "Useful: Terrain profile", useful_5: "Useful: Cellular", useful_6: "Useful: Digital Shadow",
-  useful_7: "Useful: Models & equations", useful_8: "Useful: Learn", useful_9: "Useful: Experiments",
-  useful_10: "Useful: Quiz"
-};
-
-function doPost(e) {
-  var lock = LockService.getScriptLock();
-  lock.waitLock(20000);
-  try {
-    var d = JSON.parse(e.postData.contents || "{}");
-    if (d.form !== FORM_ID) return out("ignored");
-
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-    if (sh.getLastRow() === 0) {
-      sh.appendRow(COLUMNS);
-      sh.appendRow(COLUMNS.map(function (c) { return LABELS[c] || ""; }));
-      sh.setFrozenRows(2);
-      sh.getRange(1, 1, 2, COLUMNS.length).setFontWeight("bold");
-    }
-
-    d.received = new Date();
-    d.sus_score = susScore(d);
-
-    var row = COLUMNS.map(function (c) {
-      var v = d[c];
-      if (v === undefined || v === null) return "";
-      if (typeof v === "string") {
-        v = v.slice(0, 2000);
-        if (/^[=+\-@]/.test(v)) v = "'" + v;   /* never let an answer run as a formula */
-      }
-      return v;
-    });
-    sh.appendRow(row);
-    return out("ok");
-  } catch (err) {
-    return out("error");
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-/* System Usability Scale: odd items (score − 1), even items (5 − score), sum × 2.5 */
-function susScore(d) {
-  var sum = 0;
-  for (var i = 1; i <= 10; i++) {
-    var v = Number(d["sus_" + i]);
-    if (!(v >= 1 && v <= 5)) return "";
-    sum += (i % 2 === 1) ? (v - 1) : (5 - v);
-  }
-  return sum * 2.5;
-}
-
-function out(s) {
-  return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.TEXT);
-}
-```
-
-## 2. Publish the script as a web app
-
-1. In Apps Script click **Deploy → New deployment**.
-2. Click the gear next to **Select type** and choose **Web app**.
-3. Set:
-   - **Execute as:** *Me*
-   - **Who has access:** *Anyone*
-     (students do not sign in; the script only adds rows, it never shows the Sheet)
-4. Click **Deploy**, approve the permission request, and **copy the Web app URL**
-   (it ends in `/exec`).
-
-## 3. Connect the website
-
-1. Open `survey.html` and find this line near the top of the script:
-
-   ```javascript
-   var SHEET_URL = "";
-   ```
-
-2. Paste your URL between the quotes, for example:
-
-   ```javascript
-   var SHEET_URL = "https://script.google.com/macros/s/AKfy.../exec";
-   ```
-
-3. Commit and deploy the site as usual (Cloudflare Pages).
-4. Open `https://groundwave-lab.pages.dev/survey.html`, fill it in once as a test,
-   and check that a row appears in the **Responses** tab of the Sheet.
-   Delete the test row afterwards.
-
-Until `SHEET_URL` is set, the survey page still works but tells students it cannot
-send yet, and keeps their answers on their device.
-
-## What each column means
-
-| Columns | Answer values |
+| Who | Where |
 |---|---|
-| `consent` … `level` | The option text the student chose |
-| `confidence_before`, `confidence_after`, `satisfaction` | 1 (low) to 5 (high) |
-| `devices`, `parts_used` | All ticked options, separated by `;` |
-| `sus_1` … `sus_10` | 1 = Strongly disagree … 5 = Strongly agree (standard SUS statements, in order) |
-| `sus_score` | SUS score 0–100, worked out automatically |
-| `learn_1` … `learn_10` | 1–5 agreement with the ten learning statements, in the order shown on the page |
-| `useful_1` … `useful_10` | Did not use / Not useful / Slightly useful / Useful / Very useful |
-| `shadow_1` … `shadow_3` | 1–5 agreement, blank if the student skipped the Digital Shadow section |
-| `submitted_local`, `screen` | Student's device time and screen size (helps spot layout problems) |
+| Students | Lab → **Feedback** button → **Student survey**, or the **Student survey** link in the footer. Opens `survey.html`, which shows the Google Form inside the site. |
+| Supervisor / staff | Lab footer → **Read feedback (staff)** → **Open responses**. Opens the form's Responses tab in Google (summary charts plus every comment). |
 
-Students who answer **No** to the consent question send nothing.
+Setting this up takes about 10 minutes and is done once.
 
-## Changing the questions later
+## 1. Create the Google Form
 
-The questions are listed in `survey.html` (`var SECTIONS = [...]`). If you add or
-rename a question, add the same key to `COLUMNS` in the Apps Script, then use
-**Deploy → Manage deployments → Edit → New version** so the web app picks up the change
-(the URL stays the same).
+1. Sign in to Google with the account that should own the survey (for example the
+   project or team account).
+2. Go to **script.google.com → New project**.
+3. Delete the sample code and paste the whole of
+   [`google-form/create_feedback_form.gs`](google-form/create_feedback_form.gs).
+4. Near the top, add the supervisor's Google email address:
+
+   ```javascript
+   var SUPERVISOR_EMAILS = [
+     "supervisor@ou.ac.lk",
+   ];
+   ```
+
+5. Click **Save**, choose **createFeedbackForm**, and click **Run**. Approve the
+   permission request.
+6. Open **Execution log**. It prints:
+
+   ```
+   --- Paste these two lines into assets/survey-config.js ---
+     formUrl: "https://docs.google.com/forms/d/e/…/viewform",
+     responsesUrl: "https://docs.google.com/forms/d/…/edit#responses"
+   ```
+
+The form, a linked response spreadsheet, and the sharing with the supervisor are
+now done. Both files are in the owner's Google Drive.
+
+> Prefer to build the form by hand? Create it in Google Forms, then copy the
+> **Send → link** (untick *Shorten URL*) as `formUrl`, and the form's address with
+> `#responses` at the end as `responsesUrl`. Share it with the supervisor using
+> the **⋮ → Add collaborators** menu.
+
+## 2. Connect the website
+
+1. Open `assets/survey-config.js` and paste the two links:
+
+   ```javascript
+   window.GWLAB_SURVEY = {
+     formUrl: "https://docs.google.com/forms/d/e/…/viewform",
+     responsesUrl: "https://docs.google.com/forms/d/…/edit#responses"
+   };
+   ```
+
+2. Commit and deploy the site as usual (Cloudflare Pages).
+3. Check:
+   - `…/survey.html` shows the form inside the page.
+   - `…/feedback.html` shows **Student survey responses → Open responses**.
+4. Send one test response, look at it in **Responses**, then delete it
+   (Responses → ⋮ → *Delete all responses*, or delete the single row).
+
+Until `formUrl` is set, `survey.html` tells students the survey is not open yet.
+
+## 3. How the supervisor reads the feedback
+
+1. Lab footer → **Read feedback (staff)** → **Open responses**
+   (or open the form from Google Drive).
+2. Sign in with the Google account the survey was shared with.
+3. In the **Responses** tab:
+   - **Summary**: a chart for every question and a list of all written answers
+     (what students liked, what to improve, technical problems, other comments).
+   - **Question**: all answers to one question together.
+   - **Individual**: one student's full survey at a time.
+   - **Link to Sheets** (green icon): every response as a spreadsheet row, for
+     sorting, filtering and the SUS score.
+
+**Get an email for each new response:** in the form, **Responses → ⋮ → Get email
+notifications for new responses**. Each person who wants emails turns this on for
+themselves.
+
+**Add more readers later:** in the form, **⋮ → Add collaborators**, and share the
+response spreadsheet the same way.
+
+Answers are only visible to people the form is shared with. The links in
+`assets/survey-config.js` are public, but anyone else who opens the responses link
+is asked to sign in and is refused.
+
+## What the survey asks
+
+Nine sections, about 10 minutes, anonymous:
+
+1. Consent (students who decline go straight to the end)
+2. About you: programme, level, prior study, confidence before using the lab
+3. How you used the lab: time, devices, tabs used
+4. Ease of use: the standard 10-item System Usability Scale (SUS)
+5. Learning experience: 10 statements, plus confidence after using the lab
+6. Usefulness of each part of the lab
+7. Digital Shadow (prototype with sample data; optional)
+8. Technical problems
+9. Overall satisfaction and written comments
+
+### Working out the SUS score in the Sheet
+
+Each SUS statement is answered 1 (Strongly disagree) to 5 (Strongly agree). For
+each student: odd statements score *answer − 1*, even statements score
+*5 − answer*; add the ten scores and multiply by 2.5 to get 0–100. Above about 68
+is generally read as above-average usability.
+
+## The quick note
+
+The lab also keeps its short "How did that go?" note (in the **Feedback**
+dialog, below the survey card). Those notes are stored on the site itself and are
+read on the same staff page, under **Quick notes left in the lab**, after signing
+in with the staff passphrase (see `SETUP.md`).

@@ -53,7 +53,8 @@ staff passphrase.
 
 Students' answers are stored in the same KV namespace and read on a staff
 page inside the site: **`https://<your-site>/feedback.html`** (also linked as
-"Feedback inbox (staff)" at the bottom of every page).
+"Read feedback (staff)" at the bottom of every page). The full student survey is a
+Google Form; its setup and how the supervisor reads it are in `docs/SURVEY_SETUP.md`.
 
 **The first time you open it**, it asks you to create the admin passphrase
 (at least 12 characters, e.g. four random words). Nothing to set in Cloudflare

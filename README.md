@@ -78,7 +78,8 @@ Then open **Shadow → Live data**, enter the channel `my-lab` and press **Conne
 |---|---|
 | `index.html` | The whole application: models, map, animation, digital shadow, lessons |
 | `functions/api/` | Server functions: `measure.js` (sensor readings), `feedback.js`, `visits.js` |
-| `feedback.html` | Staff inbox for student feedback |
+| `feedback.html` | Staff page for feedback: link to the Google Form survey responses, and the quick-note inbox |
+| `survey.html` | Student survey: shows the Google Form inside the site (links set in `assets/survey-config.js`, see `docs/SURVEY_SETUP.md`) |
 | `assets/` | Icons, images, equation fonts, ITU-R validation data, sensor scripts |
 | `_headers` | Security and caching settings for Cloudflare Pages |
 | [`SETUP.md`](SETUP.md) | Deployment and storage setup |

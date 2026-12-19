@@ -10,6 +10,7 @@
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="assets/site.webmanifest">
+<script src="assets/survey-config.js"></script>
 <meta name="theme-color" content="#102C40">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,6 +69,19 @@ main{max-width:1180px;margin:0 auto;padding:var(--sp-5) max(16px,env(safe-area-i
 .btn.solid-danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
 .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Google Form survey panel: open to anyone with Google access to the form, no site passphrase */
+.gform{display:grid;gap:var(--sp-4);padding:var(--sp-5);border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--line)}
+.gform .gf-h{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--sp-3) var(--sp-5)}
+.gform h1{font-size:24px}
+.gform p{margin:0;color:var(--muted);max-width:68ch}
+.gform .row{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
+.gform .tag{display:inline-block;font:600 var(--fs-meta)/1 var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-2)}
+.gform ol{margin:0;padding-left:1.3em;color:var(--muted);font-size:var(--fs-dense);display:grid;gap:var(--sp-1)}
+.gform .tip{font-size:var(--fs-dense)}
+.split{display:flex;align-items:center;gap:var(--sp-3);color:var(--muted);font-size:var(--fs-meta);text-transform:uppercase;letter-spacing:.08em}
+.split::before,.split::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (max-width:520px){.gform{padding:var(--sp-4)}}
 
 /* sign-in */
 .signin{max-width:480px;margin:min(8vh,64px) auto 0;display:grid;gap:var(--sp-4);padding:var(--sp-6) var(--sp-5);border-radius:var(--r-lg);background:var(--panel);border:1px solid var(--line)}
@@ -186,6 +200,28 @@ input:focus-visible,select:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,
 <main>
   <p class="demo" id="demoNote" hidden><b>Preview with example data.</b> These responses are made up to show the layout. On the live site this page shows the real answers students send.</p>
 
+  <!-- the Google Form survey: answers live in Google, opened with a Google account -->
+  <section class="gform" id="gform" aria-labelledby="gfTitle">
+    <div class="gf-h">
+      <div><span class="tag">Student survey · Google Forms</span><h1 id="gfTitle">Student survey responses</h1></div>
+      <div class="row" id="gfBtns">
+        <a class="btn primary" id="gfResp" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Open responses</a>
+        <a class="btn" id="gfForm" href="survey.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>See the survey</a>
+      </div>
+    </div>
+    <p id="gfText">Every answer students give in the survey is saved in Google Forms. <b>Open responses</b> shows a summary with charts for each question, and every written comment. Use the Google account the survey is shared with.</p>
+    <p class="tip" id="gfTip">In Google Forms, open the <b>Responses</b> tab: <b>Summary</b> shows charts, <b>Individual</b> shows one student at a time, and the green Sheets icon puts every answer in a spreadsheet you can sort and filter.</p>
+    <div id="gfSetup" hidden>
+      <p><b>The survey links are not set yet.</b> To connect the Google Form:</p>
+      <ol>
+        <li>Create the form with the script in <code>docs/google-form/create_feedback_form.gs</code> (see <code>docs/SURVEY_SETUP.md</code>).</li>
+        <li>Paste the form link and the responses link into <code>assets/survey-config.js</code>, then redeploy the site.</li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="split" id="quickSplit">Quick notes left in the lab</div>
+
   <!-- sign in -->
   <form class="signin" id="signin" hidden>
     <h1>Staff sign-in</h1>
@@ -260,6 +296,16 @@ input:focus-visible,select:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,
 </dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script>
+/* the Google Form survey panel */
+(function(){
+  var c = window.GWLAB_SURVEY || {}, resp = (c.responsesUrl||"").trim(), form = (c.formUrl||"").trim();
+  var r = document.getElementById("gfResp");
+  if(/^https:\/\//.test(resp)) r.href = resp;
+  else { r.hidden = true; document.getElementById("gfTip").hidden = true; document.getElementById("gfText").hidden = true; document.getElementById("gfSetup").hidden = false; }
+  if(!/^https:\/\//.test(form)) document.getElementById("gfForm").hidden = true;
+})();
+</script>
 <script>
 (function(){
   "use strict";
