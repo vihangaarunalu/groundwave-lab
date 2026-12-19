@@ -14,6 +14,6 @@
                  with can open it; everyone else is asked to sign in.
    --------------------------------------------------------------------------- */
 window.GWLAB_SURVEY = {
-  formUrl: "",
-  responsesUrl: ""
+  formUrl: "https://docs.google.com/forms/d/e/1FAIpQLScnc7PG04IVAUkxuoPK8YzplK0px_Nf6RYemTFipZRFHwE7iw/viewform",
+  responsesUrl: "https://docs.google.com/forms/d/1hYP29Dep5pdGIp3fWuWSzTDDaJg9d_FHE2JxhtynwFw/edit#responses"
 };
