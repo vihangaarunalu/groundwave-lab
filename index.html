@@ -7004,7 +7004,11 @@ function predictMulti0(rx,Tsel){
   MP.txs.forEach((tx,i)=>{
     if(ct&&!(tx.techs||["2g","3g","4g"]).includes(ct)){ all.push({i,tx,skip:true}); return; }
     if(tx.on===false){ all.push({i,tx,skip:true,off:true}); return; }
-    const P=computePathFor(tx,rx), T=i===MP.ti?Tsel:null, p=paramsFor(P,rx,T,tx);
+    const P=computePathFor(tx,rx), T=i===MP.ti?Tsel:null;
+    /* a mobile cell only serves phones within its realistic reach (same limits as the Cellular tab);
+       a tower farther away is listed but never chosen as the server */
+    if(ct&&TECH_MAXR[ct]&&P.dist>TECH_MAXR[ct]){ all.push({i,tx,P,skip:true,far:true,dist:P.dist}); return; }
+    const p=paramsFor(P,rx,T,tx);
     if(ct&&tx.eirp!==undefined) p.P=Math.pow(10,(tx.eirp-60)/10);
     let G=0; if(ct&&tx.sector&&tx.sector!=="omni"){ const el=toDeg(Math.atan(((tx.h||30)-1.5)/(Math.max(P.dist,0.02)*1000))); G=antGain(tx,bearing(tx,rx),el); p.P*=Math.pow(10,G/10); }
     const pr=predict(p); all.push({i,tx,P,p,pred:pr,G,dist:P.dist,terrain:!!T});
@@ -7023,6 +7027,8 @@ function predictMulti0(rx,Tsel){
   const cand=all.filter(a=>!a.skip&&a.pred.t!==null).sort((a,b)=>key(b)-key(a));
   if(!cand.length){ const any=all.find(a=>!a.skip);
     const base=any?any.pred:{t:null,g:null,s:null,thr:null};
+    const far=all.filter(a=>a.far).sort((a,b)=>a.dist-b.dist)[0]||null;
+    if(ct&&far) return {...base,t:null,g:null,s:null,ok:false,fading:false,verdict:`No ${TECH_LABEL[ct]||ct} tower in range`,cls:"bad",servers:all,server:null,noServer:false,nearestFar:far};
     return {...base,ok:false,fading:false,verdict:ct?`No ${TECH_LABEL[ct]||ct} transmitter on the map`:"No reliable reception",cls:"bad",servers:all,server:null,noServer:!any}; }
   const b=cand[0]; return {...b.pred,servers:all,server:b,ranked:cand};
 }
@@ -7066,10 +7072,18 @@ async function findTowers(pt,radiusM){
       const r=await fetch(ep,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ctl.signal}); clearTimeout(to);
       if(!r.ok) continue; const j=await r.json(); const seen=new Set(), out=[];
       for(const el of j.elements||[]){ const lat=el.lat??(el.center&&el.center.lat), lon=el.lon??(el.center&&el.center.lon); if(lat==null) continue; const key=lat.toFixed(4)+","+lon.toFixed(4); if(seen.has(key)) continue; seen.add(key);
-        const t=el.tags||{}; const h=parseFloat(t.height)||parseFloat(t["tower:height"])||30;
+        const t=el.tags||{};
+        /* skip masts that are clearly not for phones: other tower types, or broadcast-only (TV / radio) masts */
+        if(t["tower:type"]&&!/communication/.test(t["tower:type"])) continue;
+        const tagTxt=Object.keys(t).filter(k=>/^communication/.test(k)).map(k=>k+"="+t[k]).join(" ").toLowerCase();
+        const phone=/mobile_phone|gsm|umts|lte|\bnr\b|[2345]g/.test(tagTxt);
+        if(!phone&&/television|radio|broadcast/.test(tagTxt)) continue;
+        const h=parseFloat(t.height)||parseFloat(t["tower:height"])||30;
         const op=t.operator||t["communication:mobile_phone:operator"]||t.brand||""; const nm=t.name||(op?op+" tower":"Mobile tower");
-        const mobile=/yes/.test(t["communication:mobile_phone"]||"")||/communication/.test(t["tower:type"]||"");
-        out.push({name:nm,lat,lon,h:clamp(h,5,300),mobile,op,dist:hav(pt,{lat,lon})}); }
+        const mobile=phone||(/communication/.test(t["tower:type"]||"")&&!tagTxt);
+        /* which networks it carries, when OSM says so (communication:mobile_phone=gsm;umts;lte;nr, communication:lte=yes …) */
+        const techs=[]; if(/gsm|2g/.test(tagTxt)) techs.push("2g"); if(/umts|wcdma|3g/.test(tagTxt)) techs.push("3g"); if(/lte|4g/.test(tagTxt)) techs.push("4g"); if(/\bnr\b|5g/.test(tagTxt)) techs.push("5g");
+        out.push({name:nm,lat,lon,h:clamp(h,5,300),mobile,op,techs:techs.length?techs:null,dist:hav(pt,{lat,lon})}); }
       out.sort((a,b)=>(b.mobile-a.mobile)||(a.dist-b.dist)); return out;
     }catch(e){}
   }
@@ -7629,15 +7643,15 @@ function renderActive(){
   const via=pr.g!==null&&(pr.s===null||pr.g>=pr.s)?"mostly by ground wave":"mostly by sky wave";
   const isCell=p.type==="cell"||!!mapCellTech(), ct=mapCellTech(), CT=ct?CELL_TECH[ct]:null;
   const lvl=(v,pp)=>v===null||v===undefined?"—":isCell?`${(pp&&pp.cell?pp.cell.ref:dBuV2dBm(v,CT?CT.f:p.f)).toFixed(0)} dBm`:fmtField(v,p.f);
-  const sv=pr.server, svTxt=sv?`Served by <b>${sv.relay?"relay Y"+(sv.k+1):"T"+(sv.i+1)} · ${esc(sv.tx.name)}</b>, ${fmtD(sv.dist)} km away${sv.relay?` on ${fmtF(sv.p.f)}`:""}${sv.i!==MP.ti?" (smooth-earth estimate: select it to load its terrain)":""}.`:(pr.noServer?`None of the ${MP.txs.length} transmitters carries ${TECH_LABEL[ct]||""}. Tick ${TECH_LABEL[ct]||""} under Networks in the Transmitters table, add a tower with + Transmitter, or use Find towers.`:"");
+  const sv=pr.server, svTxt=sv?`Served by <b>${sv.relay?"relay Y"+(sv.k+1):"T"+(sv.i+1)} · ${esc(sv.tx.name)}</b>, ${fmtD(sv.dist)} km away${sv.relay?` on ${fmtF(sv.p.f)}`:""}${sv.i!==MP.ti?" (smooth-earth estimate: select it to load its terrain)":""}.`:(pr.nearestFar?`The nearest tower carrying ${TECH_LABEL[ct]} is <b>T${pr.nearestFar.i+1} · ${esc(pr.nearestFar.tx.name)}</b>, ${fmtD(pr.nearestFar.dist)} km away: farther than a ${TECH_LABEL[ct]} cell reaches (about ${TECH_MAXR[ct]} km), so it cannot serve this point. Add a closer tower with + Transmitter or Find towers, or tick ${TECH_LABEL[ct]} under Networks for a nearby tower that has it.`:pr.noServer?`None of the ${MP.txs.length} transmitters carries ${TECH_LABEL[ct]||""}. Tick ${TECH_LABEL[ct]||""} under Networks in the Transmitters table, add a tower with + Transmitter, or use Find towers.`:"");
   const isSv=a=>sv&&a.tx===sv.tx;
-  const rows=(pr.servers||[]).map(a=>`<tr${isSv(a)?' class="srv"':""}><td>${a.relay?"Y"+(a.k+1)+" relay":"T"+(a.i+1)} · ${esc(a.tx.name)}</td><td class="mono">${a.skip&&!a.relay?"—":fmtD(a.dist||a.feed&&a.feed.dist||0)+" km"}</td><td class="mono">${a.skip?(a.relay?"not fed":`no ${TECH_LABEL[ct]||""}`):lvl(a.pred.t,a.pred)}</td><td>${a.skip?"":`<span class="pill ${a.pred.cls}">${esc(a.pred.verdict.split(" · ")[0])}</span>`}${isSv(a)?` <span class="srvmark">serving</span>`:""}</td></tr>`).join("");
+  const rows=(pr.servers||[]).map(a=>`<tr${isSv(a)?' class="srv"':""}><td>${a.relay?"Y"+(a.k+1)+" relay":"T"+(a.i+1)} · ${esc(a.tx.name)}</td><td class="mono">${a.skip&&!a.relay&&!a.far?"—":fmtD(a.dist||a.feed&&a.feed.dist||0)+" km"}</td><td class="mono">${a.skip?(a.relay?"not fed":a.far?`beyond ${TECH_MAXR[ct]} km`:a.off?"switched off":`no ${TECH_LABEL[ct]||""}`):lvl(a.pred.t,a.pred)}</td><td>${a.skip?"":`<span class="pill ${a.pred.cls}">${esc(a.pred.verdict.split(" · ")[0])}</span>`}${isSv(a)?` <span class="srvmark">serving</span>`:""}</td></tr>`).join("");
   $("mapVerdict").innerHTML=`<p class="eyebrow" style="margin:0">Prediction at R${MP.ai+1} · ${esc(MP.rx.name)}${ct?` · ${TECH_LABEL[ct]} ${CT.name.split(" ").slice(1).join(" ")}`:""}</p>
     <div class="big" style="color:var(--${pr.cls})">${pr.verdict}${r.loading?' <span class="muted" style="font-size:13px;font-weight:500">(terrain loading…)</span>':""}</div>
     <div class="val">${twoUnits(lvl(pr.t,pr))}${isCell?` <span class="muted" style="font-size:14px">${CT.meas}</span>`:""}</div>
-    <p class="muted" style="font-size:14px">${svTxt} ${isCell?(sv&&sv.pred.cell?`Cell edge ${CT.thr} dBm · uplink margin ${sv.pred.cell.ulm.toFixed(0)} dB · this cell's radius ≈ ${fmtD(cellRange(sv.p).r)} km (phone at 1.5 m, ${MP.cov.env}${MP.cov.indoor?", indoors":""}).`:""):(pr.link?`Judged as a link receiver: ${pr.link.Pr.toFixed(1)} dBm at the receiver input against its ${pr.link.sens} dBm sensitivity (antenna ${pr.link.G.toFixed(1)} dBi, cable ${pr.link.loss} dB; ITU-R P.525).`:pr.ok?"":`Below the ${fmtField(pr.thr)} needed (broadcast minimum for a home listener). If this is a link receiver, open its Antenna settings and judge it as a link.`)} ${fmtF(sv?sv.p.f:p.f)}, ${fmtP(sv?sv.p.P:p.P)}${isCell?" EIRP":""}, ${phTxt}.${T&&MP.useTerrain&&T.loss>0.5&&(!sv||sv.i===MP.ti)?` Terrain costs about ${T.loss.toFixed(1)} dB.`:""}</p>
+    <p class="muted" style="font-size:14px">${svTxt} ${isCell?(sv&&sv.pred.cell?`Cell edge ${CT.thr} dBm · uplink margin ${sv.pred.cell.ulm.toFixed(0)} dB · this cell's radius ≈ ${fmtD(cellRange(sv.p).r)} km (phone at 1.5 m, ${MP.cov.env}${MP.cov.indoor?", indoors":""}).`:""):(pr.link?`Judged as a link receiver: ${pr.link.Pr.toFixed(1)} dBm at the receiver input against its ${pr.link.sens} dBm sensitivity (antenna ${pr.link.G.toFixed(1)} dBi, cable ${pr.link.loss} dB; ITU-R P.525).`:pr.ok?"":`Below the ${fmtField(pr.thr)} needed (broadcast minimum for a home listener). If this is a link receiver, open its Antenna settings and judge it as a link.`)} ${pr.nearestFar?"":`${fmtF(sv?sv.p.f:p.f)}, ${fmtP(sv?sv.p.P:p.P)}${isCell?" EIRP":""}, ${phTxt}.${T&&MP.useTerrain&&T.loss>0.5&&(!sv||sv.i===MP.ti)?` Terrain costs about ${T.loss.toFixed(1)} dB.`:""}`}</p>
     ${(off=>off>20&&!isCell?`<p class="aimwarn"><b>⚠ T${MP.ti+1}'s antenna points ${Math.round(off)}° away from R${MP.ai+1}</b>, so it sends ${antGainDbi(MP.tx.ant,bearing(MP.tx,MP.rx),0).toFixed(1)} dBi this way instead of its ${antGainDbi(MP.tx.ant,MP.tx.ant.az,0).toFixed(1)} dBi peak. <button class="btn sm" type="button" id="mvAim">Point T${MP.ti+1} at R${MP.ai+1}</button></p>`:"")(txAimOff(MP.rx))}
-    ${(oi=>oi?`<p class="obline"><b>Main obstacle:</b> ${icn(oi.icon)} ${oi.kind} · ${esc(oi.name)} · ${oi.height} m · ${fmtD(oi.km)} km from T${MP.ti+1} · −${oi.loss.toFixed(1)} dB</p>`:"")(T&&MP.useTerrain?obstacleInfo(T,MP.tx,MP.rx):null)}
+    ${(oi=>oi?`<p class="obline"><b>Main obstacle:</b> ${icn(oi.icon)} ${oi.kind} · ${esc(oi.name)} · ${oi.height} m · ${fmtD(oi.km)} km from T${MP.ti+1} · −${oi.loss.toFixed(1)} dB</p>`:"")(T&&MP.useTerrain&&!pr.nearestFar?obstacleInfo(T,MP.tx,MP.rx):null)}
     ${MP.txs.length+MP.relays.length>1||pr.noServer?`<div class="tablewrap"><table class="fs srvtab"><tr><th>Transmitter</th><th>Distance</th><th>${isCell?CT.meas:"Field"}</th><th>Result</th></tr>${rows}</table></div>`:""}`;
   const tiles=[
     ["Distance",`${fmtD(P.dist)} km`,`bearing ${P.brg.toFixed(0)}° · ${P.landPct}% land`,"info"],
@@ -8104,12 +8118,13 @@ function bindMap(){
     b.disabled=false; b.innerHTML="<svg class=ic aria-hidden=true><use href=#i-signal /></svg> Find nearest cell towers";
     if(!list){ msg.hidden=false; msg.textContent="The OpenStreetMap tower search is busy. Try again in a minute. (Click to hide)"; return; }
     if(!list.length){ msg.hidden=false; msg.textContent=`No towers are mapped in OpenStreetMap within 8 km of ${home.name}. Many are missing from OSM, so add yours with "+ Transmitter". (Click to hide)`; return; }
-    const pick=list.slice(0,5);
-    pick.forEach(t=>MP.txs.push({id:MP.nextTx++,name:`${t.name} (OSM)`,lat:t.lat,lon:t.lon,h:t.h,op:t.op,techs:["2g","3g","4g"],sector:"omni",az:0,tilt:2}));
+    /* real mobile towers first; plain masts of unknown use only when no mobile tower is mapped nearby */
+    const mob=list.filter(t=>t.mobile), pick=(mob.length?mob:list).slice(0,5);
+    pick.forEach(t=>MP.txs.push({id:MP.nextTx++,name:`${t.mobile?t.name:"Mast, use unknown"} (OSM)`,lat:t.lat,lon:t.lon,h:t.h,op:t.op,techs:t.techs||["2g","3g","4g"],sector:"omni",az:0,tilt:2}));
     MP.ti=MP.txs.length-pick.length; // nearest first
     MP.res.clear(); updateMap();
     MP.view=defaultView("path"); MP.view.z=Math.max(MP.view.z,13); drawMap();
-    renderMyCoverage(); msg.hidden=false; msg.textContent=`Added ${pick.length} tower${pick.length>1?"s":""} from OpenStreetMap. The nearest is ${fmtD(pick[0].dist)} km away (${pick[0].h} m). Switch towers in "Selected transmitter". (Click to hide)`;
+    renderMyCoverage(); msg.hidden=false; msg.textContent=`Added ${pick.length} tower${pick.length>1?"s":""} from OpenStreetMap. The nearest is ${fmtD(pick[0].dist)} km away (${pick[0].h} m). `+(pick.some(t=>!t.techs)?`OpenStreetMap does not say which networks most towers carry, so those are set to 2G/3G/4G: tick 5G under Networks in the Transmitters table if a tower has it. `:"")+`Switch towers in "Selected transmitter". (Click to hide)`;
   });
   $("tTx").addEventListener("change",e=>{ MP.ti=+e.target.value; updateMap(); });
   $("tRx").addEventListener("change",e=>{ MP.ai=+e.target.value; updateMap(); });
