@@ -89,10 +89,13 @@ is asked to sign in and is refused.
 
 ## What the survey asks
 
-Nine sections, about 10 minutes, anonymous:
+Nine sections, about 10 minutes, anonymous, for final-year Electronics &
+Communication Engineering students:
 
 1. Consent (students who decline go straight to the end)
-2. About you: programme, level, prior study, confidence before using the lab
+2. Before you started: prior study of the topic, confidence before using the lab
+   (no programme or level question: all participants are final-year Electronics &
+   Communication Engineering students)
 3. How you used the lab: time, devices, tabs used
 4. Ease of use: the standard 10-item System Usability Scale (SUS)
 5. Learning experience: 10 statements, plus confidence after using the lab

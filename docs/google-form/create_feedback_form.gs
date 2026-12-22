@@ -31,7 +31,8 @@ function createFeedbackForm() {
   form.setDescription(
     'Thank you for trying the Groundwave Propagation Lab (' + LAB_URL + '), a browser-based ' +
     'learning environment for radio-wave propagation developed at The Open University of Sri Lanka.\n\n' +
-    'This survey asks about your experience using the platform. It takes about 10 minutes. ' +
+    'This survey is for final-year Electronics & Communication Engineering students. It asks about ' +
+    'your experience using the platform and takes about 10 minutes. ' +
     'It is anonymous: we do not collect your name or email address. Your answers will be used ' +
     'only to improve the platform and, in summarised form, in academic research on engineering education.\n\n' +
     'Participation is voluntary and you can stop at any time.'
@@ -48,27 +49,16 @@ function createFeedbackForm() {
     .setHelpText('Your responses are anonymous and will be reported only in summarised form.')
     .setRequired(true);
 
-  // ---------- Section 2: about you ----------
-  var pAbout = form.addPageBreakItem().setTitle('About you')
-    .setHelpText('These questions help us understand who is using the platform.');
+  // ---------- Section 2: before you started ----------
+  // Everyone taking part is a final-year Electronics & Communication Engineering
+  // student at OUSL, so the survey does not ask for programme or level of study.
+  var pAbout = form.addPageBreakItem().setTitle('Before you started')
+    .setHelpText('Two quick questions about your background in this topic.');
 
   consent.setChoices([
     consent.createChoice('Yes, I agree to take part', pAbout),
     consent.createChoice('No, I do not wish to take part', FormApp.PageNavigationType.SUBMIT)
   ]);
-
-  form.addMultipleChoiceItem()
-    .setTitle('Your study programme')
-    .setChoiceValues(['BSc Engineering (Electronics & Communication)', 'BSc Engineering (other field)',
-                      'BTech / Diploma', 'Postgraduate'])
-    .showOtherOption(true)
-    .setRequired(true);
-
-  form.addMultipleChoiceItem()
-    .setTitle('Year / level of study')
-    .setChoiceValues(['Level 3', 'Level 4', 'Level 5', 'Level 6', 'Postgraduate'])
-    .showOtherOption(true)
-    .setRequired(true);
 
   form.addMultipleChoiceItem()
     .setTitle('Have you studied radio-wave propagation before (e.g. in a course module)?')
